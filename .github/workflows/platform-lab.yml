@@ -22,6 +22,18 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Build local image
         run: docker build -t portfolio-ops:local .
+      - name: Check the running service
+        run: |
+          docker run -d --name platform-test portfolio-ops:local
+          trap 'docker rm -f platform-test' EXIT
+          for attempt in {1..20}; do
+            if docker exec platform-test python -c "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2).status == 200"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs platform-test
+          exit 1
       - name: Validate Prometheus configuration
         run: |
           docker run --rm --entrypoint /bin/promtool -v "$PWD/monitoring:/etc/prometheus:ro" prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml
