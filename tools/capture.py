@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     assert "No data" not in page.locator("body").inner_text()
     page.screenshot(path=out / "grafana.png")
     page = browser.new_page(viewport={"width": 1440, "height": 810})
-    commands = ["kubectl get deployment,pods", "kubectl get service/platform-lab,pdb/platform-lab"]
+    commands = ["kubectl get deployment,pods", "kubectl get service/platform-lab pdb/platform-lab"]
     report = ""
     for cmd in commands:
         result = subprocess.check_output(cmd.split(), text=True)

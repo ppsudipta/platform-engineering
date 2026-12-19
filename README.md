@@ -4,6 +4,14 @@
 
 A connected, disposable engineering lab for a synthetic Python HTTP service. It combines a tested incident classifier and human-reviewed advisory gate, container security, Kubernetes delivery configuration, GitOps and observability. No AWS resources, paid AI APIs, credentials or externally accessible service are needed. [CI run 50506264089](https://github.com/ppsudipta/platform-engineering/actions/runs/50506264089) built the container, checked its HTTP health endpoint, validated Prometheus configuration and passed the Trivy gate.
 
+## Runtime evidence
+
+[18-second walkthrough](https://github.com/ppsudipta/platform-engineering/releases/download/v0.1.0/walkthrough.mp4) · [Release and CI provenance](https://github.com/ppsudipta/platform-engineering/releases/tag/v0.1.0)
+
+![Grafana dashboard during synthetic HTTP fault injection](https://github.com/ppsudipta/platform-engineering/releases/download/v0.1.0/grafana.png)
+
+![Live kubectl output captured on a disposable kind cluster](https://github.com/ppsudipta/platform-engineering/releases/download/v0.1.0/kubernetes.png)
+
 ## Architecture
 
 ```mermaid
