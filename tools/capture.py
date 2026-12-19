@@ -10,11 +10,8 @@ out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome")
     page = browser.new_page(viewport={"width": 1440, "height": 810})
-    page.goto("http://127.0.0.1:3000/login")
-    page.locator('input[name="user"]').fill("admin")
-    page.locator('input[type="password"]').fill(os.environ["GRAFANA_ADMIN_PASSWORD"])
-    page.locator('button[type="submit"]').first.click()
-    page.wait_for_url("http://127.0.0.1:3000/", timeout=25000)
+    response = page.request.post("http://127.0.0.1:3000/login", data={"user":"admin","password":os.environ["GRAFANA_ADMIN_PASSWORD"]})
+    assert response.ok, response.status
     page.goto("http://127.0.0.1:3000/d/platform-lab/platform-lab?from=now-2m&to=now&kiosk&theme=dark")
     page.get_by_text("Synthetic error ratio", exact=True).first.wait_for()
     page.locator("canvas").first.wait_for()

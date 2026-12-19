@@ -57,7 +57,7 @@ jobs:
           echo "::add-mask::$GRAFANA_ADMIN_PASSWORD"
           docker compose up -d --no-build
           python -m pip install playwright
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/api/health
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/api/health
           python traffic.py --requests 60 --delay 0.25
           FAIL_EVERY=3 docker compose up -d --no-build --no-deps --force-recreate app
           python traffic.py --requests 100 --delay 0.25
