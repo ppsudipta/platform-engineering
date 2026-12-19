@@ -55,13 +55,16 @@ jobs:
           kubectl rollout status deployment/platform-lab --timeout=120s
           export GRAFANA_ADMIN_PASSWORD="$(openssl rand -hex 20)"
           echo "::add-mask::$GRAFANA_ADMIN_PASSWORD"
-          docker compose up -d --no-build
+          docker compose up -d --wait --wait-timeout 90 --no-build
           python -m pip install playwright
           curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:3000/api/health
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/readyz
           python traffic.py --requests 60 --delay 0.25
-          FAIL_EVERY=3 docker compose up -d --no-build --no-deps --force-recreate app
+          FAIL_EVERY=3 docker compose up -d --wait --wait-timeout 90 --no-build --no-deps --force-recreate app
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/readyz
           python traffic.py --requests 100 --delay 0.25
-          docker compose up -d --no-build --no-deps --force-recreate app
+          docker compose up -d --wait --wait-timeout 90 --no-build --no-deps --force-recreate app
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/readyz
           python traffic.py --requests 80 --delay 0.25
           python tools/capture.py
           docker compose down
