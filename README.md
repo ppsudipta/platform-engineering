@@ -2,7 +2,24 @@
 
 [![CI](https://github.com/ppsudipta/platform-engineering/actions/workflows/platform-lab.yml/badge.svg)](https://github.com/ppsudipta/platform-engineering/actions/workflows/platform-lab.yml) · [Portfolio](https://ppsudipta.github.io/)
 
-A connected, disposable engineering lab for a synthetic Python HTTP service. It combines a tested incident classifier and human-reviewed advisory gate, container security, Kubernetes delivery configuration, GitOps and observability. No AWS resources, paid AI APIs, credentials or externally accessible service are needed. The Docker, Kubernetes and Grafana paths require your local runtime and internet for images; no claim is made that those have already run.
+A connected, disposable engineering lab for a synthetic Python HTTP service. It combines a tested incident classifier and human-reviewed advisory gate, container security, Kubernetes delivery configuration, GitOps and observability. No AWS resources, paid AI APIs, credentials or externally accessible service are needed. [CI run 50506264089](https://github.com/ppsudipta/platform-engineering/actions/runs/50506264089) built the container, checked its HTTP health endpoint, validated Prometheus configuration and passed the Trivy gate.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Traffic generator] --> B[Python service on Compose]
+  B --> C[Request counters]
+  C --> D[Prometheus]
+  D --> E[Grafana]
+  F[Local image] --> B
+  F --> G[kind deployment]
+  G --> H[Two replicas and disruption budget]
+```
+
+### Decision record
+
+Compose isolates fault injection from the Kubernetes rollout. This keeps dashboard changes attributable to the injected error rate. The trade-off is that these graphs measure Compose traffic, not requests to the kind cluster.
 
 ## Verified offline
 
@@ -77,4 +94,4 @@ References: [Prometheus rules](https://prometheus.io/docs/prometheus/latest/conf
 
 ## Evidence boundary
 
-Offline Python and HTTP tests were run. Docker/Compose, Kubernetes, Argo CD, Prometheus/Grafana runtime, security scan and hosted CI results depend on the user's or CI environment; none is represented as already verified. No production performance, uptime, employer responsibility or cloud certification is inferred from this project.
+The Python model and HTTP tests use synthetic data. Cluster tests target local kind. Argo CD synchronization and managed cloud operation require separate verification.

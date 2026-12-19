@@ -45,3 +45,51 @@ jobs:
           exit-code: '1'
           severity: HIGH,CRITICAL
           vuln-type: os,library
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: evidence
+      - name: Verify local rollout and collect synthetic service signals
+        run: |
+          kind load docker-image portfolio-ops:local --name evidence
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/platform-lab --timeout=120s
+          export GRAFANA_ADMIN_PASSWORD="$(openssl rand -hex 20)"
+          echo "::add-mask::$GRAFANA_ADMIN_PASSWORD"
+          docker compose up -d --no-build
+          python -m pip install playwright
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/api/health
+          python traffic.py --requests 60 --delay 0.25
+          FAIL_EVERY=3 docker compose up -d --no-build --no-deps --force-recreate app
+          python traffic.py --requests 100 --delay 0.25
+          docker compose up -d --no-build --no-deps --force-recreate app
+          python traffic.py --requests 80 --delay 0.25
+          python tools/capture.py
+          docker compose down
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg >/dev/null
+          for frame in kubernetes grafana; do
+            if [ "$frame" = kubernetes ]; then caption='1 / Two ready replicas on kind. The disruption budget preserves one during voluntary evictions.'; else caption='2 / Compose experiment. Every third work request fails during injection, then normal service resumes.'; fi
+            ffmpeg -loglevel error -loop 1 -i evidence/$frame.png -t 9 -r 12 -vf "drawbox=y=730:w=iw:h=80:color=black@0.95:t=fill,drawtext=text='$caption':fontcolor=white:fontsize=23:x=35:y=757" -pix_fmt yuv420p /tmp/$frame.mp4
+          done
+          printf 'file kubernetes.mp4\nfile grafana.mp4\n' >/tmp/frames
+          ffmpeg -loglevel error -f concat -i /tmp/frames -c copy -movflags +faststart evidence/walkthrough.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: evidence/
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v0.1.0 ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: evidence
+          path: evidence
+      - name: Publish verified snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 evidence/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v0.1.0 · Verified engineering reference" --notes "Reproducible engineering project. See the README for design trade-offs and scope. Validation run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
