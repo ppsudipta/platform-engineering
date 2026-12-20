@@ -67,15 +67,13 @@ jobs:
           curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/readyz
           python traffic.py --requests 80 --delay 0.25
           python tools/capture.py
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" || "$GITHUB_REF" == "refs/heads/improve/verified-grafana-walkthrough" ]]; then
+            python -m playwright install --with-deps chromium
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg >/dev/null
+            python tools/record_grafana.py
+          fi
           docker compose down
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg >/dev/null
-          for frame in kubernetes grafana; do
-            if [ "$frame" = kubernetes ]; then caption='1 / Two ready replicas on kind. The disruption budget preserves one during voluntary evictions.'; else caption='2 / Compose experiment. Every third work request fails during injection, then normal service resumes.'; fi
-            ffmpeg -loglevel error -loop 1 -i evidence/$frame.png -t 9 -r 12 -vf "drawbox=y=730:w=iw:h=80:color=black@0.95:t=fill,drawtext=text='$caption':fontcolor=white:fontsize=23:x=35:y=757" -pix_fmt yuv420p /tmp/$frame.mp4
-          done
-          printf 'file kubernetes.mp4\nfile grafana.mp4\n' >/tmp/frames
-          ffmpeg -loglevel error -f concat -i /tmp/frames -c copy -movflags +faststart evidence/walkthrough.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: evidence

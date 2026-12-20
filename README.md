@@ -1,12 +1,12 @@
 # Local platform engineering lab
 
-[![CI](https://github.com/ppsudipta/platform-engineering/actions/workflows/platform-lab.yml/badge.svg)](https://github.com/ppsudipta/platform-engineering/actions/workflows/platform-lab.yml) · [Portfolio](https://ppsudipta.github.io/)
+[![CI](https://github.com/ppsudipta/platform-engineering/actions/workflows/platform-lab.yml/badge.svg?branch=main)](https://github.com/ppsudipta/platform-engineering/actions/workflows/platform-lab.yml) · [Portfolio](https://ppsudipta.github.io/)
 
 A connected, disposable engineering lab for a synthetic Python HTTP service. It combines a tested incident classifier and human-reviewed advisory gate, container security, Kubernetes delivery configuration, GitOps and observability. No AWS resources, paid AI APIs, credentials or externally accessible service are needed. [CI run 50506264089](https://github.com/ppsudipta/platform-engineering/actions/runs/50506264089) built the container, checked its HTTP health endpoint, validated Prometheus configuration and passed the Trivy gate.
 
 ## Runtime evidence
 
-[18-second walkthrough](https://github.com/ppsudipta/platform-engineering/releases/download/v0.1.0/walkthrough.mp4) · [Release and CI provenance](https://github.com/ppsudipta/platform-engineering/releases/tag/v0.1.0)
+[Inspect live Grafana and Kubernetes evidence on the portfolio](https://ppsudipta.github.io/#runtime-evidence) · [Release and CI provenance](https://github.com/ppsudipta/platform-engineering/releases/tag/v0.1.0)
 
 ![Grafana dashboard during synthetic HTTP fault injection](https://github.com/ppsudipta/platform-engineering/releases/download/v0.1.0/grafana.png)
 
@@ -103,3 +103,6 @@ References: [Prometheus rules](https://prometheus.io/docs/prometheus/latest/conf
 ## Evidence boundary
 
 The Python model and HTTP tests use synthetic data. Cluster tests target local kind. Argo CD synchronization and managed cloud operation require separate verification.
+
+
+For an optional recorded dashboard walkthrough, use the validation workflow's manual dispatch. The recorder opens the genuine local Grafana instance following bounded synthetic traffic, inspects native graph tooltips, and saves a 1080p playback artifact. Normal CI retains real screenshots and skips video encoding.
